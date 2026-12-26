@@ -22,7 +22,7 @@ export function useApplyTheme(pref: ThemePref): 'light' | 'dark' {
       window.setTimeout(() => root.classList.remove('theme-transition'), 450);
     }
     root.dataset.theme = resolved;
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', resolved === 'dark' ? '#131211' : '#F3EFE8'));
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', resolved === 'dark' ? '#000000' : '#FFFFFF'));
   }, [resolved]);
   return resolved;
 }

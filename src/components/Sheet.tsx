@@ -1,5 +1,7 @@
 import { AnimatePresence, motion, useDragControls, type PanInfo } from 'framer-motion';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { haptic } from '../lib/haptics';
 import { X } from 'lucide-react';
 
 interface Props {
@@ -22,6 +24,11 @@ export function Sheet({ open, onClose, title, hideTitle, children, footer, heade
 
   useEffect(() => {
     if (!open) return;
+    const root = document.documentElement;
+    const count = Number(root.dataset.sheets ?? 0) + 1;
+    if (count === 1) root.style.setProperty('--sheet-origin', `${window.scrollY + window.innerHeight / 2}px`);
+    root.dataset.sheets = String(count);
+    haptic(6);
     lastFocus.current = document.activeElement as HTMLElement | null;
     const t = window.setTimeout(() => panel.current?.focus({ preventScroll: true }), 30);
     const onKey = (e: KeyboardEvent) => {
@@ -50,6 +57,9 @@ export function Sheet({ open, onClose, title, hideTitle, children, footer, heade
       window.clearTimeout(t);
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
+      const left = Number(root.dataset.sheets ?? 1) - 1;
+      if (left <= 0) delete root.dataset.sheets;
+      else root.dataset.sheets = String(left);
       lastFocus.current?.focus?.({ preventScroll: true });
     };
   }, [open, onClose]);
@@ -58,7 +68,7 @@ export function Sheet({ open, onClose, title, hideTitle, children, footer, heade
     if (info.offset.y > 110 || info.velocity.y > 600) onClose();
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
@@ -78,17 +88,17 @@ export function Sheet({ open, onClose, title, hideTitle, children, footer, heade
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-elev outline-none sm:max-w-[440px] sm:rounded-[28px]"
+            className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[34px] bg-elev outline-none sm:max-w-[440px] sm:rounded-[30px]"
             style={{ boxShadow: 'var(--shadow-sheet)' }}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
-            exit={{ y: '100%', transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
-            transition={{ type: 'spring', damping: 32, stiffness: 380, mass: 0.9 }}
+            exit={{ y: '100%', transition: { type: 'spring', damping: 36, stiffness: 340 } }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300, mass: 0.8 }}
             drag="y"
             dragControls={drag}
             dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0.04, bottom: 0.7 }}
+            dragElastic={{ top: 0.02, bottom: 0.9 }}
             onDragEnd={onDragEnd}
           >
             <div className="shrink-0 touch-none pt-2" onPointerDown={(e) => drag.start(e)}>
@@ -110,6 +120,7 @@ export function Sheet({ open, onClose, title, hideTitle, children, footer, heade
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

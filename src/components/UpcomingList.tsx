@@ -1,11 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarCheck2, Plus } from 'lucide-react';
-import { addMonths, formatUpcoming, MONTHS, relativeDay, type YM, type YMD } from '../lib/dates';
+import { CalendarCheck2, ChevronDown, Pause, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { addMonths, MONTHS, MONTHS_SHORT, relativeDay, daysBetween, type YM, type YMD } from '../lib/dates';
 import { formatCents } from '../lib/money';
 import { nextCharges, type Charge, type MonthSummary } from '../lib/schedule';
 import type { Subscription } from '../lib/types';
+import { useStore } from '../state/store';
+import { useUI } from '../state/ui';
 import { SubIcon } from './ServiceIcon';
-import { SectionTitle } from './controls';
+import { SwipeRow } from './SwipeRow';
 
 interface Props {
   summary: MonthSummary;
@@ -17,52 +20,79 @@ interface Props {
   onDemo(): void;
 }
 
-export function ChargeRow({ c, today, onClick, index = 0 }: { c: Charge; today: YMD; onClick?(): void; index?: number }) {
+export function shortDate(date: YMD, today: YMD): string {
+  const base = `${date.d} ${MONTHS_SHORT[date.m]}`;
+  return date.y !== today.y && Math.abs(daysBetween(today, date)) > 330 ? `${base} ${date.y}` : base;
+}
+
+export function useChargeActions() {
+  const store = useStore();
+  const ui = useUI();
+  return {
+    pause(sub: Subscription) {
+      store.update(sub.id, { paused: true });
+      ui.showToast({ text: `${sub.name} en pausa`, actionLabel: 'Deshacer', onAction: () => store.update(sub.id, { paused: false }) });
+    },
+    remove(sub: Subscription) {
+      const removed = store.remove(sub.id);
+      if (removed) ui.showToast({ text: `${removed.name} eliminada`, actionLabel: 'Deshacer', onAction: () => store.restore(removed) });
+    },
+  };
+}
+
+function Row({ c, today, onEdit, index }: { c: Charge; today: YMD; onEdit(): void; index: number }) {
+  const actions = useChargeActions();
   return (
     <motion.li
       layout="position"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0, transition: { delay: Math.min(index, 8) * 0.035, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
-      exit={{ opacity: 0, x: -12, transition: { duration: 0.18 } }}
+      initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { delay: 0.05 + Math.min(index, 8) * 0.04, duration: 0.42, ease: [0.22, 1, 0.36, 1] } }}
+      exit={{ opacity: 0, y: -6, filter: 'blur(6px)', transition: { duration: 0.2 } }}
+      className="-mx-2"
     >
-      <button type="button" onClick={onClick} className="flex w-full items-center gap-3.5 rounded-2xl px-2 py-2.5 text-left transition-colors hover:bg-fill active:bg-fill">
-        <SubIcon sub={c.sub} size={42} />
-        <span className="min-w-0 flex-1 border-b border-line pb-2.5 pt-0.5 group-last:border-0">
-          <span className="flex items-baseline gap-3">
-            <span className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-[-0.01em]">{c.sub.name}</span>
-            <span className="shrink-0 text-[16px] font-semibold tnum">{formatCents(c.amountCents)}</span>
-          </span>
-          <span className="mt-0.5 flex items-center gap-1.5 text-[14px] text-ink-2">
-            <span className="truncate">
-              {relativeDay(today, c.date)} · {formatUpcoming(c.date, today)}
-            </span>
-            {c.sub.cycle === 'yearly' && <span className="rounded-md bg-fill px-1.5 py-px text-[11px] font-semibold uppercase tracking-wide text-ink-2">Anual</span>}
-          </span>
-        </span>
-      </button>
+      <SwipeRow
+        label={`${c.sub.name}, ${formatCents(c.amountCents)}, ${relativeDay(today, c.date)}. Desliza para pausar o eliminar`}
+        onTap={onEdit}
+        actions={[
+          { label: 'Pausar', icon: <Pause size={18} />, tone: 'warn', onAction: () => actions.pause(c.sub) },
+          { label: 'Eliminar', icon: <Trash2 size={18} />, tone: 'danger', onAction: () => actions.remove(c.sub) },
+        ]}
+      >
+        <div className="flex items-center gap-3 rounded-2xl px-2 py-[9px] transition-colors hover:bg-fill">
+          <SubIcon sub={c.sub} size={34} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold leading-tight tracking-[-0.01em]">{c.sub.name}</p>
+            <p className="mt-[3px] truncate text-[12.5px] leading-tight text-ink-2">
+              {relativeDay(today, c.date)} · {shortDate(c.date, today)}
+              {c.sub.cycle === 'yearly' && ' · anual'}
+            </p>
+          </div>
+          <span className="shrink-0 text-[15px] font-semibold tnum">{formatCents(c.amountCents)}</span>
+        </div>
+      </SwipeRow>
     </motion.li>
   );
 }
 
 export function UpcomingList({ summary, ym, today, subs, onEdit, onAdd, onDemo }: Props) {
+  const [sort, setSort] = useState<'date' | 'amount'>('date');
   const title = summary.mode === 'past' ? 'Cargos del mes' : 'Próximos cargos';
   const active = subs.filter((s) => !s.paused);
+  const listed = useMemo(() => (sort === 'date' ? summary.listed : [...summary.listed].sort((a, b) => b.amountCents - a.amountCents)), [summary.listed, sort]);
 
   let empty: React.ReactNode = null;
-  if (summary.listed.length === 0) {
+  if (listed.length === 0) {
     if (subs.length === 0) {
       empty = (
         <EmptyCard
           title="Aún no tienes suscripciones"
-          text="Añade la primera y verás cada cargo en su día del calendario."
+          text="Añade la primera y la verás en su día del calendario."
           actions={
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button type="button" onClick={onAdd} className="flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-bg active:scale-95">
-                <Plus size={16} strokeWidth={2.6} /> Añadir suscripción
+                <Plus size={16} strokeWidth={2.6} /> Añadir
               </button>
-              <button type="button" onClick={onDemo} className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold active:scale-95">
-                Ver demostración
-              </button>
+              <button type="button" onClick={onDemo} className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold active:scale-95">Ver demostración</button>
             </div>
           }
         />
@@ -70,24 +100,37 @@ export function UpcomingList({ summary, ym, today, subs, onEdit, onAdd, onDemo }
     } else {
       const from: YMD = summary.mode === 'future' ? { ...addMonths(ym, 1), d: 1 } : today;
       const next = nextCharges(active, from, 1)[0];
-      const nextText = next ? `Próximo cargo: ${next.sub.name}, ${formatUpcoming(next.date, today)} · ${formatCents(next.amountCents)}` : 'No hay cargos previstos.';
-      empty =
-        summary.mode === 'current' ? (
-          <EmptyCard icon title="Todo al día este mes" text={nextText} />
-        ) : (
-          <EmptyCard title={`Sin cargos en ${MONTHS[ym.m]}`} text={summary.mode === 'future' ? nextText : 'Ese mes no tuvo renovaciones previstas.'} />
-        );
+      const nextText = next ? `Próximo: ${next.sub.name}, ${shortDate(next.date, today)} · ${formatCents(next.amountCents)}` : 'No hay cargos previstos.';
+      empty = summary.mode === 'current' ? <EmptyCard icon title="Todo al día este mes" text={nextText} /> : <EmptyCard title={`Sin cargos en ${MONTHS[ym.m]}`} text={summary.mode === 'future' ? nextText : 'Ese mes no tuvo renovaciones previstas.'} />;
     }
   }
 
   return (
     <section aria-label={title}>
-      <SectionTitle aside={summary.listed.length > 0 ? <span className="text-[13px] text-ink-3 tnum">{summary.listed.length}</span> : undefined}>{title}</SectionTitle>
+      <div className="mb-1.5 flex items-center justify-between">
+        <h2 className="text-[20px] font-bold tracking-[-0.02em]">{title}</h2>
+        {listed.length > 1 && (
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            onClick={() => setSort((s) => (s === 'date' ? 'amount' : 'date'))}
+            aria-label={`Ordenar ${sort === 'date' ? 'por importe' : 'por fecha'}`}
+            className="flex items-center gap-1 rounded-full bg-fill px-3 py-[6px] text-[13px] font-medium text-ink-2"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={sort} initial={{ opacity: 0, filter: 'blur(4px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(4px)' }}>
+                {sort === 'date' ? 'Por fecha' : 'Por importe'}
+              </motion.span>
+            </AnimatePresence>
+            <ChevronDown size={14} />
+          </motion.button>
+        )}
+      </div>
       {empty ?? (
-        <ul className="-mx-2">
+        <ul>
           <AnimatePresence initial={false} mode="popLayout">
-            {summary.listed.map((c, i) => (
-              <ChargeRow key={`${c.sub.id}-${c.date.m}`} c={c} today={today} index={i} onClick={() => onEdit(c.sub.id)} />
+            {listed.map((c, i) => (
+              <Row key={`${c.sub.id}-${c.date.y}-${c.date.m}`} c={c} today={today} index={i} onEdit={() => onEdit(c.sub.id)} />
             ))}
           </AnimatePresence>
         </ul>
@@ -98,10 +141,10 @@ export function UpcomingList({ summary, ym, today, subs, onEdit, onAdd, onDemo }
 
 function EmptyCard({ title, text, icon, actions }: { title: string; text: string; icon?: boolean; actions?: React.ReactNode }) {
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="rounded-[22px] border border-line px-6 py-8 text-center">
+    <motion.div initial={{ opacity: 0, scale: 0.97, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} className="rounded-[22px] bg-fill px-6 py-8 text-center">
       {icon && (
-        <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', delay: 0.1, stiffness: 300, damping: 18 }} className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent">
-          <CalendarCheck2 size={24} />
+        <motion.span initial={{ scale: 0.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', delay: 0.1, stiffness: 320, damping: 14 }} className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-ink text-bg">
+          <CalendarCheck2 size={22} />
         </motion.span>
       )}
       <p className="text-[17px] font-semibold tracking-[-0.01em]">{title}</p>

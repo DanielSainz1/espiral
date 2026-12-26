@@ -29,9 +29,9 @@ export function Stats({ onBack }: { onBack(): void }) {
   const topMax = st.mostExpensive[0]?.monthlyCents ?? 1;
 
   return (
-    <div className="safe-top safe-x mx-auto w-full max-w-[760px] pb-16">
+    <div className="safe-top safe-x mx-auto w-full max-w-[760px] pb-32">
       <ScreenHeader title="Estadísticas" onBack={onBack} />
-      <motion.section {...rise(0)} className="px-1 pt-2">
+      <motion.section {...rise(0)} className="flex flex-col items-center px-1 pt-3 text-center">
         <p className="text-[15px] font-medium text-ink-2">Gasto medio al mes</p>
         <p className="text-[46px] font-bold leading-[1.05] tracking-[-0.045em]">
           <AnimatedAmount cents={st.averageMonthlyCents} split restClassName="text-[0.56em] font-semibold" />

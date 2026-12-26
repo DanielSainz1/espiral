@@ -12,6 +12,7 @@ import { ManageSheet } from './components/ManageSheet';
 import { SettingsSheet } from './components/SettingsSheet';
 import { Toast } from './components/Toast';
 import { Onboarding } from './components/Onboarding';
+import { Dock } from './components/Dock';
 import { Widget, type WidgetSize } from './widgets/Widgets';
 
 type Route = 'home' | 'stats' | 'widgets';
@@ -25,23 +26,23 @@ function parseRoute(): Route {
 
 export function App() {
   const store = useStore();
-  const resolved = useApplyTheme(store.data.settings.theme);
+  useApplyTheme(store.data.settings.theme);
   const widget = new URLSearchParams(location.search).get('widget') as WidgetSize | null;
 
   if (!store.loaded) return <div className="min-h-dvh bg-bg" aria-busy="true" />;
   if (widget === 'small' || widget === 'medium' || widget === 'large') return <StandaloneWidget size={widget} />;
   return (
     <MotionConfig reducedMotion="user">
-      <Shell resolvedTheme={resolved} />
+      <Shell />
     </MotionConfig>
   );
 }
 
-function Shell({ resolvedTheme }: { resolvedTheme: 'light' | 'dark' }) {
+function Shell() {
   const store = useStore();
   const ui = useUI();
   const [route, setRoute] = useState<Route>(parseRoute);
-  const [view, setView] = useState<{ ym: YM; dir: number }>(() => ({ ym: { y: store.today.y, m: store.today.m }, dir: 0 }));
+  const [ym, setYm] = useState<YM>(() => ({ y: store.today.y, m: store.today.m }));
 
   useEffect(() => {
     const on = () => setRoute(parseRoute());
@@ -62,8 +63,8 @@ function Shell({ resolvedTheme }: { resolvedTheme: 'light' | 'dark' }) {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const setMonth = useCallback((ym: YM) => setView((v) => ({ ym, dir: compareYM(ym, v.ym) })), []);
-  const shiftMonth = useCallback((delta: number) => setView((v) => ({ ym: addMonths(v.ym, delta), dir: delta })), []);
+  const setMonth = useCallback((next: YM) => setYm((v) => (compareYM(next, v) === 0 ? v : next)), []);
+  const shiftMonth = useCallback((delta: number) => setYm((v) => addMonths(v, delta)), []);
 
   // Desktop: arrow keys flip months when nothing is open.
   useEffect(() => {
@@ -80,13 +81,16 @@ function Shell({ resolvedTheme }: { resolvedTheme: 'light' | 'dark' }) {
 
   return (
     <>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.main key={route} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
-          {route === 'home' && <Home ym={view.ym} dir={view.dir} setMonth={setMonth} shiftMonth={shiftMonth} resolvedTheme={resolvedTheme} navigate={navigate} />}
-          {route === 'stats' && <Stats onBack={() => navigate('#/')} />}
-          {route === 'widgets' && <WidgetsScreen onBack={() => navigate('#/')} onOpenApp={() => navigate('#/')} />}
-        </motion.main>
-      </AnimatePresence>
+      <div id="app-page">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.main key={route} initial={{ opacity: 0, filter: 'blur(6px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(6px)' }} transition={{ duration: 0.2 }}>
+            {route === 'home' && <Home ym={ym} setMonth={setMonth} shiftMonth={shiftMonth} />}
+            {route === 'stats' && <Stats onBack={() => navigate('#/')} />}
+            {route === 'widgets' && <WidgetsScreen onBack={() => navigate('#/')} onOpenApp={() => navigate('#/')} />}
+          </motion.main>
+        </AnimatePresence>
+      </div>
+      <Dock active={route} onTab={(t) => navigate(t === 'home' ? '#/' : t === 'stats' ? '#/estadisticas' : '#/widgets')} onAdd={() => ui.openForm({ mode: 'new' })} />
       <ManageSheet />
       <SettingsSheet navigate={navigate} />
       <SubscriptionFormSheet />

@@ -14,11 +14,10 @@ export function WidgetsScreen({ onBack, onOpenApp }: { onBack(): void; onOpenApp
   const link = (size: WidgetSize) => `${location.pathname}?widget=${size}`;
 
   return (
-    <div className="safe-top safe-x mx-auto w-full max-w-[760px] pb-16">
+    <div className="safe-top safe-x mx-auto w-full max-w-[760px] pb-32">
       <ScreenHeader title="Widgets" onBack={onBack} />
       <div className="px-1 pt-2">
-        <h2 className="text-[30px] font-bold tracking-[-0.03em]">Widgets</h2>
-        <p className="mt-1 text-[15px] text-ink-2">Con tus datos reales. Toca cualquiera para abrir la app.</p>
+        <p className="text-center text-[15px] text-ink-2">Con tus datos reales. Toca cualquiera para abrir la app.</p>
       </div>
 
       <div className="my-6">
