@@ -3,8 +3,9 @@ import { ExternalLink } from 'lucide-react';
 import type { WidgetStyle } from '../lib/types';
 import { useStore } from '../state/store';
 import { Widget, WIDGET_LABEL, type WidgetSize } from '../widgets/Widgets';
-import { Segmented, SectionTitle } from '../components/controls';
+import { Segmented } from '../components/controls';
 import { ScreenHeader } from './ScreenHeader';
+import { IPhoneWidgetSetup } from './IPhoneWidgetSetup';
 
 export function WidgetsScreen({ onBack, onOpenApp }: { onBack(): void; onOpenApp(): void }) {
   const store = useStore();
@@ -55,12 +56,7 @@ export function WidgetsScreen({ onBack, onOpenApp }: { onBack(): void; onOpenApp
         </div>
       </div>
 
-      <section className="mt-8 px-1">
-        <SectionTitle>En la pantalla de inicio</SectionTitle>
-        <p className="text-[14.5px] leading-relaxed text-ink-2">
-          Instala Espiral desde el navegador («Añadir a pantalla de inicio» en Safari o «Instalar app» en Chrome). La «Vista widget» abre cada tamaño a pantalla completa, ideal para dejarlo fijo en una tableta o en una ventana pequeña del escritorio. Se actualiza solo cuando cambian tus datos.
-        </p>
-      </section>
+      <IPhoneWidgetSetup />
     </div>
   );
 }

@@ -2,6 +2,9 @@ import { memo } from 'react';
 import { BRAND_PATHS } from '../data/brandPaths';
 import { SERVICE_BY_ID } from '../data/catalog';
 import type { Subscription } from '../lib/types';
+import { initials } from '../lib/initials';
+
+export { initials };
 
 interface Props {
   serviceId?: string;
@@ -21,13 +24,6 @@ function readableOn(hex: string): string {
   return lum > 0.62 ? '#1c1a17' : '#ffffff';
 }
 
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return '?';
-  const first = words[0];
-  if (first.length <= 3 && /[A-Z0-9+]/.test(first) && words.length === 1) return first.slice(0, 2);
-  return (words[0][0] + (words[1]?.[0] ?? '')).toUpperCase();
-}
 
 /** App-icon style tile: official brand mark when available, refined monogram otherwise. */
 export const ServiceIcon = memo(function ServiceIcon({ serviceId, name, color, useLogo = true, size = 40, className = '', ring }: Props) {

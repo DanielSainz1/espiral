@@ -26,3 +26,15 @@ no recalculan nada, así que no hay riesgo de que muestren cifras distintas a la
    `actionStartActivity` abre la app.
 5. Logotipos: exportar los mismos trazados de `src/data/brandPaths.ts` a assets vectoriales
    (SF Symbols personalizados en iOS, VectorDrawable en Android).
+
+## Widget real en iPhone hoy: Scriptable
+
+Sin app nativa, el widget de pantalla de inicio funciona con la app gratuita **Scriptable**:
+
+- `src/widgets/scriptable/Espiral.js`: el script del widget (pequeño, mediano y grande con el calendario).
+  Calcula las fechas cada día con las mismas reglas que la app (probadas en `scriptable.test.ts`).
+- `src/widgets/scriptable.ts`: los datos que la app copia al portapapeles al pulsar «Conectar datos»;
+  la app abre `scriptable:///run/Espiral` y el script los guarda en el iPhone.
+- `public/logos/*.png`: logotipos en PNG (Scriptable no dibuja SVG), generados con `pnpm logos`.
+  El script los descarga una vez y los guarda en caché.
+- La configuración paso a paso está en la pantalla Widgets de la app.
