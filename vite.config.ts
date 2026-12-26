@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const base = process.env.BASE_PATH || '/';
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -15,8 +18,8 @@ export default defineConfig({
         short_name: 'Espiral',
         description: 'Tus suscripciones y próximos cargos en un calendario de espiral.',
         lang: 'es-ES',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#FFFFFF',
@@ -28,8 +31,8 @@ export default defineConfig({
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Añadir suscripción', url: '/#/nueva' },
-          { name: 'Estadísticas', url: '/#/estadisticas' },
+          { name: 'Añadir suscripción', url: `${base}#/nueva` },
+          { name: 'Estadísticas', url: `${base}#/estadisticas` },
         ],
       },
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
