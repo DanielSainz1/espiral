@@ -2,7 +2,7 @@ import { DEFAULT_SETTINGS, type AppData, type Category, type Subscription } from
 import { newId } from './id';
 import { MAX_CENTS } from './money';
 
-const CATEGORIES: Category[] = ['video', 'musica', 'nube', 'ia', 'software', 'juegos', 'deporte', 'otros'];
+const CATEGORIES: Category[] = ['video', 'musica', 'nube', 'ia', 'software', 'juegos', 'deporte', 'finanzas', 'otros'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export function exportBackup(data: AppData): string {

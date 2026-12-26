@@ -1,5 +1,5 @@
 export type Cycle = 'monthly' | 'yearly';
-export type Category = 'video' | 'musica' | 'nube' | 'ia' | 'software' | 'juegos' | 'deporte' | 'otros';
+export type Category = 'video' | 'musica' | 'nube' | 'ia' | 'software' | 'juegos' | 'deporte' | 'finanzas' | 'otros';
 export type ThemePref = 'system' | 'light' | 'dark';
 export type WidgetStyle = 'auto' | 'papel' | 'grafito';
 

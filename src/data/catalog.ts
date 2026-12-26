@@ -46,6 +46,7 @@ export const CATALOG: Service[] = [
   { id: 'figma', name: 'Figma', category: 'software', logo: 'figma', bg: '#1E1E1E', fg: '#FFFFFF', color: '#F24E1E' },
   { id: 'github', name: 'GitHub', category: 'software', logo: 'github', bg: '#181717', fg: '#FFFFFF', color: '#24292F', aliases: ['github copilot', 'copilot'] },
   { id: 'nordvpn', name: 'NordVPN', category: 'software', logo: 'nordvpn', bg: '#4687FF', fg: '#FFFFFF', color: '#4687FF', aliases: ['nord'] },
+  { id: 'revolut', name: 'Revolut', category: 'finanzas', logo: 'revolut', bg: '#191C1F', fg: '#FFFFFF', color: '#191C1F', aliases: ['revolut plus', 'revolut premium', 'revolut metal', 'revolut ultra'] },
   { id: 'duolingo', name: 'Duolingo', category: 'otros', logo: 'duolingo', bg: '#58CC02', fg: '#FFFFFF', color: '#58CC02', aliases: ['duolingo super'] },
   { id: 'strava', name: 'Strava', category: 'deporte', logo: 'strava', bg: '#FC4C02', fg: '#FFFFFF', color: '#FC4C02' },
 ];
@@ -60,6 +61,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   software: 'Software',
   juegos: 'Videojuegos',
   deporte: 'Deporte',
+  finanzas: 'Finanzas',
   otros: 'Otros',
 };
 

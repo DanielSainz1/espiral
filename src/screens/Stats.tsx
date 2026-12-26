@@ -12,7 +12,7 @@ import { SectionTitle } from '../components/controls';
 import { ScreenHeader } from './ScreenHeader';
 
 export const CATEGORY_COLOR: Record<Category, string> = {
-  video: '#C9432F', musica: '#2F8F8A', nube: '#3A6FD8', ia: '#D98A3A', software: '#6B5BD2', juegos: '#4E9A5B', deporte: '#B0508F', otros: '#8A847C',
+  video: '#C9432F', musica: '#2F8F8A', nube: '#3A6FD8', ia: '#D98A3A', software: '#6B5BD2', juegos: '#4E9A5B', deporte: '#B0508F', finanzas: '#3A3F47', otros: '#8A847C',
 };
 
 const card = 'paper rounded-[24px] p-5';
